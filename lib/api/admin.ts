@@ -1,5 +1,7 @@
 import { http } from "./http";
 import type {
+  Application,
+  ApplicationStatus,
   AttendanceStatus,
   AuthSession,
   ClassSession,
@@ -81,6 +83,14 @@ export const adminApi = {
     const { data } = await http.patch<Enrollment>(`/admin/cohorts/${cohortId}/members/${userId}`, body);
     return data;
   },
+  async removeMember(cohortId: string, userId: string, reason: string) {
+    const { data } = await http.post<Enrollment>(`/admin/cohorts/${cohortId}/members/${userId}/remove`, { reason });
+    return data;
+  },
+  async restoreMember(cohortId: string, userId: string) {
+    const { data } = await http.post<Enrollment>(`/admin/cohorts/${cohortId}/members/${userId}/restore`);
+    return data;
+  },
   async createTeam(cohortId: string, body: { name: string; project?: string }) {
     const { data } = await http.post<Team>(`/admin/cohorts/${cohortId}/teams`, body);
     return data;
@@ -130,7 +140,8 @@ export const adminApi = {
     }>(`/admin/users/${id}`);
     return data;
   },
-  async updateUser(id: string, body: Partial<Pick<User, "name" | "country" | "role" | "status">>) {
+  /** Suspending needs a reason. Reactivating does not. */
+  async updateUser(id: string, body: Partial<Pick<User, "name" | "country" | "role" | "status">> & { reason?: string }) {
     const { data } = await http.patch<User>(`/admin/users/${id}`, body);
     return data;
   },
@@ -144,5 +155,28 @@ export const adminApi = {
   async resetPassword(id: string) {
     const { data } = await http.post<{ tempPassword: string }>(`/admin/users/${id}/reset-password`);
     return data.tempPassword;
+  },
+
+  // applications
+  async applications(cohortId: string, status?: ApplicationStatus) {
+    const { data } = await http.get<{ items: Application[]; counts: Record<ApplicationStatus, number> }>(
+      `/admin/cohorts/${cohortId}/applications`,
+      { params: status ? { status } : undefined },
+    );
+    return data;
+  },
+  async setApplicationSettings(cohortId: string, body: { open?: boolean; closesAt?: string | null }) {
+    const { data } = await http.put<Cohort>(`/admin/cohorts/${cohortId}/applications-settings`, body);
+    return data;
+  },
+  async acceptApplication(id: string) {
+    const { data } = await http.post<{ application: Application; studentId?: string }>(
+      `/admin/applications/${id}/accept`,
+    );
+    return data;
+  },
+  async rejectApplication(id: string, reason?: string) {
+    const { data } = await http.post<Application>(`/admin/applications/${id}/reject`, { reason });
+    return data;
   },
 };

@@ -6,7 +6,10 @@ import { Suspense, useMemo, useState, type FormEvent } from "react";
 import { Button, ErrorBanner, Field, Input, Select } from "@/components/ui";
 import { apiError } from "@/lib/api/http";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { countryNames } from "@/lib/format";
+import { browserTimezone, countryNames } from "@/lib/format";
+
+// Only follow relative in-app paths so ?next= can't be used to bounce people to another site
+const safeNext = (next: string | null) => (next && next.startsWith("/") && !next.startsWith("//") ? next : null);
 
 function SignupForm() {
   const { signup } = useAuth();
@@ -31,8 +34,8 @@ function SignupForm() {
     setError(null);
     setBusy(true);
     try {
-      await signup(form);
-      router.replace("/dashboard");
+      await signup({ ...form, inviteCode: form.inviteCode.trim() || undefined, timezone: browserTimezone() });
+      router.replace(safeNext(params.get("next")) ?? "/dashboard");
     } catch (err) {
       setError(apiError(err));
       setBusy(false);
@@ -43,8 +46,8 @@ function SignupForm() {
     <form onSubmit={onSubmit} className="space-y-4">
       <h1 className="text-lg font-semibold">Create your account</h1>
       <ErrorBanner message={error} />
-      <Field label="Invite code" hint="You got this from Edu-Champs when you were accepted.">
-        <Input required value={form.inviteCode} onChange={set("inviteCode")} className="font-mono uppercase" />
+      <Field label="Cohort invite code (optional)" hint="Only if you were given one. You can also apply to a cohort after signing up.">
+        <Input value={form.inviteCode} onChange={set("inviteCode")} className="font-mono uppercase" />
       </Field>
       <Field label="Full name">
         <Input required autoComplete="name" value={form.name} onChange={set("name")} />
@@ -76,7 +79,7 @@ function SignupForm() {
       </Button>
       <p className="text-center text-sm text-slate-600">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-teal-700 hover:underline">
+        <Link href={params.get("next") ? `/login?next=${encodeURIComponent(params.get("next")!)}` : "/login"} className="font-medium text-teal-700 hover:underline">
           Log in
         </Link>
       </p>

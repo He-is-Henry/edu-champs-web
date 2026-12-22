@@ -6,7 +6,10 @@ export interface User {
   email: string;
   role: Role;
   country?: string;
+  timezone?: string;
   status: "active" | "suspended";
+  suspendedReason?: string;
+  suspendedAt?: string;
   mustChangePassword: boolean;
   lastLoginAt?: string;
   createdAt: string;
@@ -34,7 +37,39 @@ export interface Cohort {
   endDate?: string;
   sprints: Sprint[];
   invite?: { code?: string; enabled: boolean; expiresAt?: string };
+  applications?: { open: boolean; closesAt?: string | null };
   members?: number;
+  pendingApplications?: number;
+}
+
+/** What anyone can see about a cohort that is taking applications. */
+export interface OpenCohort {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  startDate?: string;
+  endDate?: string;
+  sprints: Sprint[];
+  closesAt: string | null;
+}
+
+export type ExperienceLevel = "beginner" | "intermediate" | "advanced";
+export type ApplicationStatus = "pending" | "enrolled" | "rejected";
+
+export interface Application {
+  id: string;
+  cohort: string;
+  name: string;
+  email: string;
+  country: string;
+  level: ExperienceLevel;
+  github?: string;
+  motivation: string;
+  status: ApplicationStatus;
+  rejectionReason?: string;
+  decidedAt?: string;
+  createdAt: string;
 }
 
 export interface Team {
@@ -49,7 +84,11 @@ export interface Enrollment {
   user: string | User;
   cohort: Cohort;
   team: Team | null;
-  status: "active" | "completed" | "withdrawn";
+  /** Issued when they join, e.g. EC5C-0001 */
+  studentId?: string;
+  status: "active" | "completed" | "withdrawn" | "removed";
+  removedReason?: string;
+  removedAt?: string;
   createdAt: string;
 }
 
@@ -129,6 +168,7 @@ export interface Stats {
   users: number;
   students: number;
   cohorts: number;
+  pendingApplications: number;
   activeSessions: number;
   byCountry: { country: string; count: number }[];
   recentEvents: LoginEvent[];

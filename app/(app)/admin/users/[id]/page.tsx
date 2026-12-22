@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { ReasonPrompt } from "@/components/ReasonPrompt";
 import { DevicesTable, EventsTable } from "@/components/Tracking";
 import { ViewAsButton } from "@/components/ViewAsButton";
 import { Badge, Button, Card, ErrorBanner, Notice, PageHeader, PageLoader } from "@/components/ui";
@@ -21,6 +22,7 @@ export default function AdminUserPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [suspending, setSuspending] = useState(false);
 
   if (loading && !data) return <PageLoader />;
   if (!data) return <ErrorBanner message={error ?? "User not found"} onRetry={reload} />;
@@ -76,15 +78,34 @@ export default function AdminUserPage() {
             </div>
           </dl>
 
+          {user.status === "suspended" && (
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+              <span className="font-medium">Suspended{user.suspendedAt ? ` on ${fmtDate(user.suspendedAt)}` : ""}.</span>{" "}
+              {user.suspendedReason ?? "No reason recorded."}
+            </div>
+          )}
+          {suspending && (
+            <div className="mt-4">
+              <ReasonPrompt
+                title={`Suspend ${user.name}? They are signed out everywhere and blocked from logging in. The reason is shown to them at login.`}
+                confirmLabel="Suspend account"
+                onCancel={() => setSuspending(false)}
+                onSubmit={async (reason) => {
+                  await adminApi.updateUser(user.id, { status: "suspended", reason });
+                  setSuspending(false);
+                  await reload();
+                }}
+              />
+            </div>
+          )}
+
           <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
             {user.status === "active" ? (
               <Button
                 variant="danger"
                 size="sm"
                 disabled={isSelf}
-                onClick={() =>
-                  run(() => adminApi.updateUser(user.id, { status: "suspended" }), `Suspend ${user.name}? They will be signed out everywhere and blocked from logging in.`)
-                }
+                onClick={() => setSuspending(true)}
               >
                 Suspend account
               </Button>
@@ -137,8 +158,9 @@ export default function AdminUserPage() {
                   <Link href={`/admin/cohorts/${e.cohort.id}`} className="font-medium text-teal-800 hover:underline">
                     {e.cohort.name}
                   </Link>
-                  <Badge>{e.status}</Badge>
+                  <Badge tone={e.status === "removed" ? "red" : "slate"}>{e.status}</Badge>
                   {e.team && <span className="text-slate-500">{e.team.name}</span>}
+                  {e.status === "removed" && e.removedReason && <span className="text-slate-500">: {e.removedReason}</span>}
                 </li>
               ))}
             </ul>

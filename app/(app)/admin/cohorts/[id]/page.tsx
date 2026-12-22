@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ApplicationsCard } from "@/components/admin/ApplicationsCard";
 import { CopyButton } from "@/components/CopyButton";
+import { ReasonPrompt } from "@/components/ReasonPrompt";
 import { ViewAsButton } from "@/components/ViewAsButton";
 import {
   Badge,
@@ -43,20 +45,23 @@ function InviteCard({ cohort, onChange }: { cohort: Cohort; onChange: () => void
 
   return (
     <Card
-      title="Invite link"
-      action={<Badge tone={invite?.enabled ? "green" : "red"}>{invite?.enabled ? "Open" : "Closed"}</Badge>}
+      title="Direct invite (optional)"
+      action={<Badge tone={invite?.enabled ? "green" : "slate"}>{invite?.enabled ? "On" : "Off"}</Badge>}
     >
       <div className="space-y-3">
+        <p className="text-xs text-slate-500">
+          Anyone with this code can join without applying. Leave it off to admit people only through applications.
+        </p>
         <ErrorBanner message={error} />
         <div className="flex flex-wrap items-center gap-2">
           <code className="rounded-md bg-slate-100 px-3 py-1.5 font-mono text-base tracking-widest">{invite?.code}</code>
           <CopyButton text={invite?.code ?? ""} label="Copy code" />
-          <CopyButton text={link} label="Copy signup link" />
+          <CopyButton text={link} label="Copy link" />
         </div>
         <p className="break-all text-xs text-slate-500">{link}</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={() => update({ enabled: !invite?.enabled })}>
-            {invite?.enabled ? "Close signups" : "Open signups"}
+            {invite?.enabled ? "Turn off" : "Turn on"}
           </Button>
           <Button
             variant="danger"
@@ -133,6 +138,17 @@ function TeamsCard({ cohortId, teams, onChange }: { cohortId: string; teams: Tea
 function MembersCard({ cohortId, teams }: { cohortId: string; teams: Team[] }) {
   const { data, loading, error, reload } = useAsync(() => adminApi.members(cohortId), [cohortId]);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
+
+  async function restore(m: Enrollment) {
+    setActionError(null);
+    try {
+      await adminApi.restoreMember(cohortId, (m.user as User).id);
+      await reload();
+    } catch (err) {
+      setActionError(apiError(err));
+    }
+  }
 
   async function assign(m: Enrollment, team: string) {
     setActionError(null);
@@ -156,26 +172,47 @@ function MembersCard({ cohortId, teams }: { cohortId: string; teams: Team[] }) {
   }
 
   return (
-    <Card title={`Members${data ? ` (${data.length})` : ""}`}>
+    <Card title={`Members${data ? ` (${data.filter((m) => m.status !== "removed").length})` : ""}`}>
       <div className="space-y-3">
         <ErrorBanner message={error ?? actionError} />
         {loading && !data ? (
           <PageLoader />
         ) : data?.length ? (
-          <Table head={["Name", "Country", "Team", "Status", "Last login", ""]}>
+          <Table head={["Name", "ID", "Country", "Team", "Status", "Last login", ""]}>
             {data.map((m) => {
               const u = m.user as User;
+              const removed = m.status === "removed";
               return (
-                <tr key={m.id}>
+                <tr key={m.id} className={removed ? "bg-red-50/40" : undefined}>
                   <Td>
                     <Link href={`/admin/users/${u.id}`} className="font-medium text-teal-800 hover:underline">
                       {u.name}
                     </Link>
                     <div className="text-xs text-slate-500">{u.email}</div>
+                    {removed && (
+                      <div className="mt-1 text-xs text-red-700">
+                        Removed{m.removedAt ? ` ${timeAgo(m.removedAt)}` : ""}: {m.removedReason}
+                      </div>
+                    )}
+                    {removing === u.id && (
+                      <div className="mt-2 min-w-72">
+                        <ReasonPrompt
+                          title={`Remove ${u.name} from this cohort? Their account and other cohorts are not affected.`}
+                          confirmLabel="Remove from cohort"
+                          onCancel={() => setRemoving(null)}
+                          onSubmit={async (reason) => {
+                            await adminApi.removeMember(cohortId, u.id, reason);
+                            setRemoving(null);
+                            await reload();
+                          }}
+                        />
+                      </div>
+                    )}
                   </Td>
+                  <Td className="whitespace-nowrap font-mono text-xs">{m.studentId ?? "—"}</Td>
                   <Td>{u.country ?? "—"}</Td>
                   <Td>
-                    <Select value={m.team?.id ?? ""} onChange={(e) => assign(m, e.target.value)} className="min-w-36">
+                    <Select value={m.team?.id ?? ""} disabled={removed} onChange={(e) => assign(m, e.target.value)} className="min-w-36">
                       <option value="">Unassigned</option>
                       {teams.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -185,20 +222,37 @@ function MembersCard({ cohortId, teams }: { cohortId: string; teams: Team[] }) {
                     </Select>
                   </Td>
                   <Td>
-                    <Select value={m.status} onChange={(e) => setStatus(m, e.target.value as Enrollment["status"])}>
-                      <option value="active">Active</option>
-                      <option value="completed">Completed</option>
-                      <option value="withdrawn">Withdrawn</option>
-                    </Select>
+                    {removed ? (
+                      <Badge tone="red">Removed</Badge>
+                    ) : (
+                      <Select value={m.status} onChange={(e) => setStatus(m, e.target.value as Enrollment["status"])}>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="withdrawn">Withdrawn</option>
+                      </Select>
+                    )}
                   </Td>
                   <Td className="whitespace-nowrap text-slate-600">{timeAgo(u.lastLoginAt)}</Td>
-                  <Td className="text-right">{u.status === "active" && <ViewAsButton userId={u.id} name={u.name} />}</Td>
+                  <Td className="text-right">
+                    <div className="flex justify-end gap-2">
+                      {!removed && u.status === "active" && <ViewAsButton userId={u.id} name={u.name} />}
+                      {removed ? (
+                        <Button variant="secondary" size="sm" onClick={() => restore(m)}>
+                          Restore
+                        </Button>
+                      ) : (
+                        <Button variant="danger" size="sm" onClick={() => setRemoving(u.id)}>
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                  </Td>
                 </tr>
               );
             })}
           </Table>
         ) : (
-          <Empty>No one has joined yet. Share the invite link above.</Empty>
+          <Empty>No one has joined yet. Accept applications or share the direct invite code.</Empty>
         )}
       </div>
     </Card>
@@ -376,6 +430,7 @@ export default function AdminCohortPage() {
         action={<Badge tone={cohort.status === "active" ? "green" : "slate"}>{cohort.status}</Badge>}
       />
       <div className="space-y-5">
+        <ApplicationsCard cohort={cohort} onChange={reload} />
         <div className="grid gap-5 lg:grid-cols-2">
           <InviteCard cohort={cohort} onChange={reload} />
           <TeamsCard cohortId={cohort.id} teams={teams} onChange={reload} />

@@ -29,8 +29,8 @@ export function LandingHeader() {
               <Link href="/login" className={`${button} text-slate-700 hover:bg-slate-100`}>
                 Log in
               </Link>
-              <Link href="/signup" className={`${button} bg-teal-700 text-white hover:bg-teal-800`}>
-                Join with a code
+              <Link href="/apply" className={`${button} bg-teal-700 text-white hover:bg-teal-800`}>
+                Apply
               </Link>
             </>
           )}

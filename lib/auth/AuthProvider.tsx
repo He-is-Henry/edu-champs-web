@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { authApi } from "@/lib/api/auth";
 import { getViewAs, setAccessToken, setAuthFailureHandler, setViewAs, type ViewAs } from "@/lib/api/http";
 import type { Enrollment, User } from "@/lib/api/types";
+import { browserTimezone, setDisplayTimezone } from "@/lib/format";
 
 interface AuthState {
   user: User | null;
@@ -31,9 +32,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     const me = await authApi.me();
-    setUser(me.user);
+    let current = me.user;
+    // First time we see this account without a timezone: save the one the browser reports.
+    // The user can correct it on their profile.
+    if (!current.timezone && me.user.role !== undefined) {
+      try {
+        current = await authApi.updateProfile({ timezone: browserTimezone() });
+      } catch {
+        /* not critical: times still show in the browser's zone */
+      }
+    }
+    setUser(current);
     setEnrollments(me.enrollments);
   }, []);
+
+  // Times everywhere follow the account's timezone
+  setDisplayTimezone(user?.timezone);
 
   const clear = useCallback(() => {
     setViewAs(null);
@@ -100,7 +114,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, enrollments, loading, reload, clear, viewAs],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  // Changing the timezone remounts the page tree so every time on screen is re-rendered in the new zone
+  return (
+    <AuthContext.Provider value={value}>
+      <Fragment key={user?.timezone ?? ""}>{children}</Fragment>
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

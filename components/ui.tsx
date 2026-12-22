@@ -1,6 +1,12 @@
 "use client";
 
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -186,3 +192,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
 export const Td = ({ children, className }: { children?: ReactNode; className?: string }) => (
   <td className={cn("px-3 py-2.5 align-top", className)}>{children}</td>
 );
+
+export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={cn(inputBase, className)} />;
+}

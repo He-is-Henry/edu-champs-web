@@ -37,3 +37,20 @@ describe("localInputToIso", () => {
     expect(localInputToIso("")).toBe("");
   });
 });
+
+describe("timezone display", () => {
+  it("renders the same instant in the chosen zone", async () => {
+    const { fmtTime, setDisplayTimezone, fmtClock, timezoneList } = await import("@/lib/format");
+    const iso = "2026-12-22T12:00:00Z";
+    setDisplayTimezone("Africa/Lagos");
+    const lagos = fmtTime(iso);
+    setDisplayTimezone("Asia/Tokyo");
+    const tokyo = fmtTime(iso);
+    expect(lagos).not.toBe(tokyo);
+    expect(lagos).toMatch(/1:00/);
+    expect(tokyo).toMatch(/9:00/);
+    setDisplayTimezone(undefined);
+    expect(fmtClock(new Date(iso), "Africa/Lagos")).toMatch(/^13:00:00/);
+    expect(timezoneList(["Custom/Zone"])).toContain("Custom/Zone");
+  });
+});

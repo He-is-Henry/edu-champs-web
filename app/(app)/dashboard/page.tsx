@@ -28,6 +28,7 @@ function CohortCard({ enrollment }: { enrollment: Enrollment }) {
     >
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={cohort.status === "active" ? "green" : "slate"}>{cohort.status}</Badge>
+        {enrollment.studentId && <Badge tone="blue">ID {enrollment.studentId}</Badge>}
         {team ? <Badge tone="teal">{team.name}</Badge> : <Badge tone="amber">No team yet</Badge>}
         {cohort.startDate && (
           <span className="text-xs text-slate-500">
@@ -145,8 +146,15 @@ export default function DashboardPage() {
             <Empty>
               {viewAs
                 ? "This student isn't in an active cohort."
-                : "You're not in an active cohort yet. Use an invite code below to join one."}
+                : "You're not in an active cohort yet. Apply to an open cohort, or use an invite code below."}
             </Empty>
+            {!viewAs && (
+              <div className="mt-3 text-center">
+                <Link href="/apply" className="text-sm font-medium text-teal-700 hover:underline">
+                  See open cohorts
+                </Link>
+              </div>
+            )}
           </Card>
         )}
       </div>

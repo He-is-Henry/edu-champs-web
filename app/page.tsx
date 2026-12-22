@@ -5,7 +5,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Placeholder copy: edit freely. Everything here is plain server-rendered HTML so search engines can read it.
 export const metadata: Metadata = {
-  title: { absolute: "Edu-Champs: learn to code by building real projects in a team" },
+  title: { absolute: "Edu-Champs: learn together, one cohort at a time" },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };
@@ -13,52 +13,41 @@ export const metadata: Metadata = {
 const steps = [
   {
     n: "01",
-    title: "Learn what your project needs",
-    body: "Short live sessions explain the key concepts. Every session is recorded, and we point you to the official docs so you learn to look things up yourself.",
+    title: "Apply",
+    body: "Create your Edu-Champs account, pick an open cohort and send a short application.",
   },
   {
     n: "02",
-    title: "Build it with a team",
-    body: "You join a small team with one project. Clear step-by-step requirements and hints tell you what to build. You work out how.",
+    title: "Join your cohort",
+    body: "Once accepted you see the cohort schedule, your team, the live sessions and the recordings, and the other people in your cohort.",
   },
   {
     n: "03",
-    title: "Show your work",
-    body: "Present your project, push it to GitHub and deploy it. Each cohort you finish is recorded on your Edu-Champs profile.",
+    title: "Take part and keep the record",
+    body: "Attend the sessions and work with your team. Every cohort you take part in is recorded on your Edu-Champs profile.",
   },
 ];
-
-const projects = [
-  "Digital Christmas wish cards",
-  "Gift spinboard",
-  "Chat Santa",
-  "Digital clock",
-  "New Year counter",
-  "Wall clock",
-];
-
-const skills = ["HTML", "CSS", "JavaScript", "Git & GitHub", "Debugging", "Teamwork"];
 
 const faqs = [
   {
-    q: "Do I need coding experience?",
-    a: "Beginners are welcome. Each cohort is beginner-friendly, so you learn the fundamental concepts needed to build real projects.",
+    q: "How do I join a cohort?",
+    a: "Create an account, open the Apply page, choose a cohort that is accepting applications and send the short form. Our team reviews each application. When you are accepted you are added to the cohort and receive your student ID.",
   },
   {
-    q: "How do I join a cohort?",
-    a: "Cohorts open for applications from time to time. Once you are accepted you receive an invite code, which you use to create your Edu-Champs account.",
+    q: "Do I need an account to apply?",
+    a: "Yes, but anyone can create one at any time, with or without a cohort code. Applications are tied to your account so we always know who applied.",
+  },
+  {
+    q: "I was given an invite code. What do I do with it?",
+    a: "Enter it when you create your account, or on your dashboard if you already have one. It adds you straight to that cohort.",
   },
   {
     q: "Are the sessions live?",
     a: "Yes. Live sessions run online, and recordings are shared for anyone who can't attend.",
   },
   {
-    q: "What will I have at the end?",
-    a: "A working knowledge of web development, a GitHub repository, a deployed app where possible, and a record of the cohort on your profile.",
-  },
-  {
-    q: "Who is Edu-Champs for?",
-    a: "Students, graduates and career-switchers who want hands-on practice building real things with other learners.",
+    q: "Can I take part in more than one cohort?",
+    a: "Yes. Your profile keeps a record of every cohort you have been part of.",
   },
 ];
 
@@ -95,40 +84,35 @@ export default function LandingPage() {
             <div>
               <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-teal-700">Learn · Build · Collaborate</p>
               <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-                Learn to build real things, <span className="text-teal-700">together.</span>
+                Learn together, <span className="text-teal-700">one cohort at a time.</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg text-slate-600">
-                Edu-Champs is a project-based coding programme. Join a cohort, learn what your project needs, build it with a
-                team and finish with work you can show.
+                Edu-Champs runs structured cohorts with a clear schedule, live online sessions, teams and a record of your
+                progress. Apply to a cohort that is open and join it when you are accepted.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/signup" className="rounded-lg bg-teal-700 px-5 py-3 font-medium text-white hover:bg-teal-800">
-                  Join with an invite code
+                <Link href="/apply" className="rounded-lg bg-teal-700 px-5 py-3 font-medium text-white hover:bg-teal-800">
+                  Apply to a cohort
                 </Link>
                 <Link href="/login" className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-medium text-slate-700 hover:bg-slate-50">
                   Log in
                 </Link>
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
-                <li>✓ Beginners welcome</li>
-                <li>✓ Team projects</li>
+                <li>✓ Structured cohorts</li>
                 <li>✓ Live online sessions</li>
+                <li>✓ Recordings shared</li>
               </ul>
             </div>
 
-            <div aria-hidden className="rounded-2xl bg-slate-900 p-5 font-mono text-sm leading-relaxed text-slate-200 shadow-xl">
-              <div className="mb-3 flex gap-1.5">
-                <span className="h-3 w-3 rounded-full bg-red-400" />
-                <span className="h-3 w-3 rounded-full bg-amber-400" />
-                <span className="h-3 w-3 rounded-full bg-emerald-400" />
-              </div>
-              <p><span className="text-teal-300">const</span> team = <span className="text-teal-300">new</span> Team(<span className="text-amber-300">&quot;you + friends&quot;</span>);</p>
-              <p><span className="text-teal-300">const</span> project = team.<span className="text-sky-300">choose</span>();</p>
-              <p className="mt-2 text-slate-500">{"// learn the idea, then build it"}</p>
-              <p><span className="text-teal-300">while</span> (learning) {"{"}</p>
-              <p className="pl-4">team.<span className="text-sky-300">build</span>(project);</p>
-              <p>{"}"}</p>
-              <p className="mt-2">team.<span className="text-sky-300">ship</span>(); <span className="text-slate-500">{"// 🚀"}</span></p>
+            <div className="rounded-2xl border border-teal-200 bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-semibold">Open for applications</h2>
+              <p className="mt-2 text-slate-600">
+                See which cohorts are accepting applications right now. You apply with your Edu-Champs account, and you can create one in a minute.
+              </p>
+              <Link href="/apply" className="mt-4 inline-block rounded-lg bg-teal-700 px-5 py-3 font-medium text-white hover:bg-teal-800">
+                See open cohorts
+              </Link>
             </div>
           </div>
         </section>
@@ -137,7 +121,7 @@ export default function LandingPage() {
         <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16">
           <h2 className="text-3xl font-bold tracking-tight">How Edu-Champs works</h2>
           <p className="mt-2 max-w-2xl text-slate-600">
-            You learn how to think through a problem, not just what to type. That is what makes the skills stick.
+            Every cohort follows the same simple path, from application to a record on your profile.
           </p>
           <ol className="mt-8 grid gap-5 md:grid-cols-3">
             {steps.map((s) => (
@@ -157,8 +141,8 @@ export default function LandingPage() {
               <p className="text-sm font-semibold uppercase tracking-widest text-teal-300">Current cohort</p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">Edu-Champs 5.0: Christmas-to-New-Year Hackathon</h2>
               <p className="mt-4 text-teal-50/90">
-                Two sprints, six practical projects. Work in a team to build something you can show, from digital wish cards to
-                a gift spinboard, a Chat Santa experience, a digital clock, a New Year counter and a wall clock.
+                A two-sprint cohort running over the Christmas and New Year period, with live sessions, teams and a published
+                schedule.
               </p>
               <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
                 <div>
@@ -171,19 +155,13 @@ export default function LandingPage() {
                 </div>
               </dl>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold uppercase tracking-widest text-teal-300">What you&apos;ll build</h3>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                {projects.map((p) => (
-                  <li key={p} className="rounded-lg bg-white/10 px-4 py-3 text-sm">{p}</li>
-                ))}
-              </ul>
-              <h3 className="mt-6 text-sm font-semibold uppercase tracking-widest text-teal-300">What you&apos;ll practise</h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {skills.map((s) => (
-                  <li key={s} className="rounded-full border border-teal-300/40 px-3 py-1 text-sm">{s}</li>
-                ))}
-              </ul>
+            <div className="flex items-center">
+              <div>
+                <p className="text-teal-50/90">Check whether this cohort is still taking applications.</p>
+                <Link href="/apply" className="mt-4 inline-block rounded-lg bg-white px-5 py-3 font-medium text-teal-900 hover:bg-teal-50">
+                  Apply
+                </Link>
+              </div>
             </div>
           </div>
         </section>
@@ -207,11 +185,17 @@ export default function LandingPage() {
         {/* Final CTA */}
         <section className="bg-gradient-to-b from-slate-50 to-teal-50">
           <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-            <h2 className="text-3xl font-bold tracking-tight">Ready to build something?</h2>
-            <p className="mt-3 text-slate-600">Got an invite code from Edu-Champs? Create your account and join your cohort.</p>
-            <Link href="/signup" className="mt-6 inline-block rounded-lg bg-teal-700 px-6 py-3 font-medium text-white hover:bg-teal-800">
-              Create your account
+            <h2 className="text-3xl font-bold tracking-tight">Ready to join a cohort?</h2>
+            <p className="mt-3 text-slate-600">See which cohorts are open and send your application.</p>
+            <Link href="/apply" className="mt-6 inline-block rounded-lg bg-teal-700 px-6 py-3 font-medium text-white hover:bg-teal-800">
+              Apply now
             </Link>
+            <p className="mt-4 text-sm text-slate-600">
+              Just want an account first?{" "}
+              <Link href="/signup" className="font-medium text-teal-700 hover:underline">
+                Sign up
+              </Link>
+            </p>
           </div>
         </section>
       </main>
@@ -221,7 +205,7 @@ export default function LandingPage() {
           <span>© Edu-Champs. Learn. Build. Collaborate.</span>
           <nav className="flex gap-4" aria-label="Account">
             <Link href="/login" className="hover:text-teal-800">Log in</Link>
-            <Link href="/signup" className="hover:text-teal-800">Sign up</Link>
+            <Link href="/apply" className="hover:text-teal-800">Apply</Link>
           </nav>
         </div>
       </footer>

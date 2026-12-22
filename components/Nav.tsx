@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { TimeClock } from "./TimeClock";
 import { Button, cn } from "./ui";
 
 export function Nav() {
@@ -15,10 +16,10 @@ export function Nav() {
     { href: "/profile", label: "Profile" },
     ...(user?.role === "admin"
       ? [
-          { href: "/admin", label: "Admin" },
-          { href: "/admin/cohorts", label: "Cohorts" },
-          { href: "/admin/users", label: "Users" },
-        ]
+        { href: "/admin", label: "Admin" },
+        { href: "/admin/cohorts", label: "Cohorts" },
+        { href: "/admin/users", label: "Users" },
+      ]
       : []),
   ];
 
@@ -28,7 +29,7 @@ export function Nav() {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link href="/dashboard" className="text-lg font-bold tracking-tight text-teal-800">
+        <Link href="/" className="text-lg font-bold tracking-tight text-teal-800">
           Edu-Champs
         </Link>
         <nav className="flex flex-1 flex-wrap gap-1">
@@ -45,7 +46,8 @@ export function Nav() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
+          <TimeClock />
           <span className="hidden text-sm text-slate-600 sm:inline">{user?.name}</span>
           <Button
             variant="secondary"

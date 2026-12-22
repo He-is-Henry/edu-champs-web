@@ -27,7 +27,7 @@ export default function AdminOverview() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Students" value={data.students} />
         <Stat label="All accounts" value={data.users} />
-        <Stat label="Cohorts" value={data.cohorts} />
+        <Stat label="Pending applications" value={data.pendingApplications} />
         <Stat label="Devices logged in" value={data.activeSessions} />
       </div>
 

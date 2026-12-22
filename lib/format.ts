@@ -1,5 +1,30 @@
 // Students are in many countries, so times render in the viewer's own timezone, with the zone shown.
-const dateTime = new Intl.DateTimeFormat(undefined, {
+// The timezone comes from their account (detected from the browser, and they can change it).
+let displayTz: string | undefined;
+
+export const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** Called by the auth provider. Undefined means "use the browser's zone". */
+export function setDisplayTimezone(tz?: string) {
+  displayTz = tz || undefined;
+}
+export const getDisplayTimezone = () => displayTz ?? browserTimezone();
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(kind: string, tz: string | undefined, opts: Intl.DateTimeFormatOptions) {
+  const key = `${kind}|${tz ?? ""}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(undefined, { ...opts, timeZone: tz });
+    formatters.set(key, f);
+  }
+  return f;
+}
+
+const fmt = (kind: string, opts: Intl.DateTimeFormatOptions) => (iso?: string, tz = displayTz) =>
+  iso ? formatter(kind, tz, opts).format(new Date(iso)) : "—";
+
+export const fmtDateTime = fmt("dt", {
   weekday: "short",
   day: "numeric",
   month: "short",
@@ -7,12 +32,23 @@ const dateTime = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit",
   timeZoneName: "short",
 });
-const dateOnly = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-const timeOnly = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+export const fmtDate = fmt("d", { day: "numeric", month: "short", year: "numeric" });
+export const fmtTime = fmt("t", { hour: "numeric", minute: "2-digit" });
 
-export const fmtDateTime = (iso?: string) => (iso ? dateTime.format(new Date(iso)) : "—");
-export const fmtDate = (iso?: string) => (iso ? dateOnly.format(new Date(iso)) : "—");
-export const fmtTime = (iso?: string) => (iso ? timeOnly.format(new Date(iso)) : "—");
+/** Clock text such as "21:39:05 WAT" for a given zone. */
+export const fmtClock = (now: Date, tz: string) =>
+  formatter("clock", tz, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short" }).format(now);
+
+/** All IANA zones the browser knows, with the given ones guaranteed to be present. */
+export function timezoneList(extra: (string | undefined)[] = []) {
+  let zones: string[] = [];
+  try {
+    zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
+  } catch {
+    zones = [];
+  }
+  return [...new Set([...zones, ...extra.filter((z): z is string => !!z)])].sort();
+}
 
 export function timeAgo(iso?: string, now = Date.now()) {
   if (!iso) return "never";

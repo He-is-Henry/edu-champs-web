@@ -2,7 +2,15 @@ import { http, refreshSession, setAccessToken } from "./http";
 import type { AuthResponse, AuthSession, Cohort, Enrollment, LoginEvent, User } from "./types";
 
 export const authApi = {
-  async signup(body: { inviteCode: string; name: string; email: string; password: string; country: string }) {
+  /** Anyone can sign up. `inviteCode` is optional and adds them to that cohort. */
+  async signup(body: {
+    inviteCode?: string;
+    name: string;
+    email: string;
+    password: string;
+    country: string;
+    timezone?: string;
+  }) {
     const { data } = await http.post<AuthResponse>("/auth/signup", body);
     setAccessToken(data.accessToken);
     return data;
@@ -35,6 +43,11 @@ export const authApi = {
       inviteCode,
     });
     return data;
+  },
+
+  async updateProfile(body: { timezone?: string; country?: string }) {
+    const { data } = await http.patch<{ user: User }>("/auth/me", body);
+    return data.user;
   },
 
   async changePassword(body: { currentPassword: string; newPassword: string }) {

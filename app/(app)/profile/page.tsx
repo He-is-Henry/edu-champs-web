@@ -1,14 +1,15 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import { DevicesTable, EventsTable } from "@/components/Tracking";
-import { Badge, Button, Card, ErrorBanner, Field, Input, Notice, PageHeader, PageLoader } from "@/components/ui";
+import { Badge, Button, Card, ErrorBanner, Field, Input, Notice, PageHeader, PageLoader, Select } from "@/components/ui";
 import { authApi } from "@/lib/api/auth";
 import { apiError } from "@/lib/api/http";
 import type { AuthSession } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { fmtDate } from "@/lib/format";
+import { browserTimezone, fmtClock, fmtDate, timezoneList } from "@/lib/format";
+import { ORG_TIMEZONE } from "@/lib/site";
 import { useAsync } from "@/lib/hooks";
 
 function ChangePassword({ forced }: { forced: boolean }) {
@@ -125,6 +126,72 @@ function History() {
   );
 }
 
+function TimezoneCard() {
+  const { user, reload } = useAuth();
+  const detected = useMemo(() => browserTimezone(), []);
+  const zones = useMemo(() => timezoneList([user?.timezone, detected, ORG_TIMEZONE]), [user?.timezone, detected]);
+  const [value, setValue] = useState(user?.timezone ?? detected);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  async function save(tz: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      await authApi.updateProfile({ timezone: tz });
+      await reload();
+    } catch (err) {
+      setError(apiError(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Timezone">
+      <div className="space-y-3 text-sm">
+        <p className="text-slate-600">
+          Session times are shown in this timezone.{" "}
+          {user?.timezone && user.timezone !== detected ? (
+            <>
+              Your browser reports <span className="font-medium">{detected}</span>.
+            </>
+          ) : (
+            "We detected it from your browser. Change it if it's wrong."
+          )}
+        </p>
+        <ErrorBanner message={error} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={value} onChange={(e) => setValue(e.target.value)} className="max-w-xs">
+            {zones.map((z) => (
+              <option key={z}>{z}</option>
+            ))}
+          </Select>
+          <Button size="sm" loading={busy} disabled={value === user?.timezone} onClick={() => save(value)}>
+            Save
+          </Button>
+          {user?.timezone !== detected && (
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => save(detected)}>
+              Use detected ({detected})
+            </Button>
+          )}
+        </div>
+        {now && (
+          <p className="text-slate-500">
+            Edu-Champs time (Lagos): <span className="font-mono">{fmtClock(now, ORG_TIMEZONE)}</span> · Your time:{" "}
+            <span className="font-mono">{fmtClock(now, value)}</span>
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function ProfileContent() {
   const { user, enrollments } = useAuth();
   const params = useSearchParams();
@@ -165,6 +232,7 @@ function ProfileContent() {
                     <Badge tone={e.status === "completed" ? "green" : e.status === "withdrawn" ? "slate" : "teal"}>
                       {e.status === "completed" ? "Completed" : e.status === "withdrawn" ? "Withdrew" : "Participant"}
                     </Badge>
+                    {e.studentId && <span className="font-mono font-medium text-teal-900">{e.studentId}</span>}
                     <span>Joined {fmtDate(e.createdAt)}</span>
                     {e.team && <span>· {e.team.name}</span>}
                   </div>
@@ -175,6 +243,8 @@ function ProfileContent() {
             <p className="text-sm text-slate-500">No cohorts yet.</p>
           )}
         </Card>
+
+        <TimezoneCard />
 
         <ChangePassword forced={user.mustChangePassword || params.get("changePassword") === "1"} />
         <Devices />
