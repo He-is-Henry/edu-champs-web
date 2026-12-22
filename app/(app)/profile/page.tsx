@@ -1,0 +1,193 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import { DevicesTable, EventsTable } from "@/components/Tracking";
+import { Badge, Button, Card, ErrorBanner, Field, Input, Notice, PageHeader, PageLoader } from "@/components/ui";
+import { authApi } from "@/lib/api/auth";
+import { apiError } from "@/lib/api/http";
+import type { AuthSession } from "@/lib/api/types";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { fmtDate } from "@/lib/format";
+import { useAsync } from "@/lib/hooks";
+
+function ChangePassword({ forced }: { forced: boolean }) {
+  const { reload } = useAuth();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setDone(null);
+    try {
+      const { otherSessionsRevoked } = await authApi.changePassword({ currentPassword: current, newPassword: next });
+      setDone(
+        otherSessionsRevoked
+          ? `Password changed. ${otherSessionsRevoked} other device(s) were signed out.`
+          : "Password changed.",
+      );
+      setCurrent("");
+      setNext("");
+      await reload();
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Change password">
+      {forced && (
+        <div className="mb-4">
+          <Notice tone="amber">You&apos;re using a temporary password. Please choose your own now.</Notice>
+        </div>
+      )}
+      <form onSubmit={submit} className="max-w-sm space-y-3">
+        <ErrorBanner message={error} />
+        {done && <Notice>{done}</Notice>}
+        <Field label="Current password">
+          <Input type="password" required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+        </Field>
+        <Field label="New password" hint="At least 8 characters.">
+          <Input type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+        </Field>
+        <Button type="submit" loading={busy}>
+          Update password
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+function Devices() {
+  const { data, error, reload } = useAsync(() => authApi.sessions());
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  async function revoke(s: AuthSession) {
+    setBusyId(s.id);
+    setActionError(null);
+    try {
+      await authApi.revokeSession(s.id);
+      await reload();
+    } catch (err) {
+      setActionError(apiError(err));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function revokeOthers() {
+    if (!window.confirm("Sign out of every other device?")) return;
+    try {
+      await authApi.revokeOthers();
+      await reload();
+    } catch (err) {
+      setActionError(apiError(err));
+    }
+  }
+
+  return (
+    <Card
+      title="Where you're logged in"
+      action={
+        (data?.length ?? 0) > 1 ? (
+          <Button variant="danger" size="sm" onClick={revokeOthers}>
+            Sign out other devices
+          </Button>
+        ) : undefined
+      }
+    >
+      <div className="space-y-3">
+        <ErrorBanner message={error ?? actionError} />
+        <DevicesTable sessions={data ?? []} onRevoke={revoke} busyId={busyId} />
+        <p className="text-xs text-slate-500">
+          If you see a device or place you don&apos;t recognise, sign it out and change your password.
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+function History() {
+  const { data, error } = useAsync(() => authApi.loginHistory());
+  return (
+    <Card title="Recent activity">
+      <ErrorBanner message={error} />
+      <EventsTable events={data ?? []} />
+    </Card>
+  );
+}
+
+function ProfileContent() {
+  const { user, enrollments } = useAuth();
+  const params = useSearchParams();
+  if (!user) return <PageLoader />;
+
+  return (
+    <>
+      <PageHeader title="Your profile" />
+      <div className="space-y-5">
+        <Card>
+          <dl className="grid gap-4 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-slate-500">Name</dt>
+              <dd className="font-medium">{user.name}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Email</dt>
+              <dd className="break-all font-medium">{user.email}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Country</dt>
+              <dd className="font-medium">{user.country ?? "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Role</dt>
+              <dd className="font-medium capitalize">{user.role}</dd>
+            </div>
+          </dl>
+        </Card>
+
+        <Card title="Edu-Champs record">
+          {enrollments.length ? (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {enrollments.map((e) => (
+                <li key={e.id} className="rounded-lg border border-teal-100 bg-teal-50/50 p-3">
+                  <div className="font-medium text-teal-900">{e.cohort.name}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    <Badge tone={e.status === "completed" ? "green" : e.status === "withdrawn" ? "slate" : "teal"}>
+                      {e.status === "completed" ? "Completed" : e.status === "withdrawn" ? "Withdrew" : "Participant"}
+                    </Badge>
+                    <span>Joined {fmtDate(e.createdAt)}</span>
+                    {e.team && <span>· {e.team.name}</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-slate-500">No cohorts yet.</p>
+          )}
+        </Card>
+
+        <ChangePassword forced={user.mustChangePassword || params.get("changePassword") === "1"} />
+        <Devices />
+        <History />
+      </div>
+    </>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense>
+      <ProfileContent />
+    </Suspense>
+  );
+}
