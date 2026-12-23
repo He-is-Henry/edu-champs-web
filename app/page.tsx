@@ -206,6 +206,7 @@ export default function LandingPage() {
           <nav className="flex gap-4" aria-label="Account">
             <Link href="/login" className="hover:text-teal-800">Log in</Link>
             <Link href="/apply" className="hover:text-teal-800">Apply</Link>
+            <Link href="/showcase" className="hover:text-teal-800">Showcase</Link>
           </nav>
         </div>
       </footer>

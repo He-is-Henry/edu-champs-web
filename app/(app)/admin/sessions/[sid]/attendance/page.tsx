@@ -7,7 +7,7 @@ import { Button, Card, Empty, ErrorBanner, Notice, PageHeader, PageLoader, Selec
 import { adminApi } from "@/lib/api/admin";
 import { apiError } from "@/lib/api/http";
 import type { AttendanceStatus } from "@/lib/api/types";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, fmtTime } from "@/lib/format";
 import { useAsync } from "@/lib/hooks";
 
 type Marks = Record<string, AttendanceStatus | "">;
@@ -107,6 +107,9 @@ export default function AttendancePage() {
                         <option value="absent">Absent</option>
                         <option value="excused">Excused</option>
                       </Select>
+                      {i.source === "auto" && i.joinedAt && (
+                        <div className="mt-1 text-xs text-slate-500">Joined via link at {fmtTime(i.joinedAt)}</div>
+                      )}
                     </Td>
                   </tr>
                 ))}

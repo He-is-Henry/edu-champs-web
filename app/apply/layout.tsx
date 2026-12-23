@@ -3,7 +3,7 @@ import { LandingHeader } from "@/components/marketing/LandingHeader";
 
 export const metadata: Metadata = {
   title: "Apply to a cohort",
-  description: "See which Edu-Champs cohorts are open and apply. No account needed.",
+  description: "See which Edu-Champs cohorts are open and apply with your Edu-Champs account.",
   alternates: { canonical: "/apply" },
 };
 

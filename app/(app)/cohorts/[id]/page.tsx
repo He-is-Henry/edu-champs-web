@@ -1,9 +1,13 @@
 "use client";
 
+import { CertificateCard, GradesCard, ProjectCard } from "@/components/ProjectCards";
+import { QuizzesCard } from "@/components/QuizzesCard";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Badge, Card, Empty, ErrorBanner, PageHeader, PageLoader } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
+import { JoinButton } from "@/components/JoinButton";
+import { useAuth } from "@/lib/auth/AuthProvider";
 import { cohortsApi } from "@/lib/api/cohorts";
 import type { AttendanceStatus, ClassSession } from "@/lib/api/types";
 import { fmtDate, fmtDateTime } from "@/lib/format";
@@ -16,7 +20,8 @@ const attendanceTone: Record<AttendanceStatus, "green" | "amber" | "red" | "slat
   excused: "slate",
 };
 
-function SessionRow({ s, past }: { s: ClassSession; past: boolean }) {
+function SessionRow({ s, past, cohortId }: { s: ClassSession; past: boolean; cohortId: string }) {
+  const { user, viewAs } = useAuth();
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 py-3">
       <div>
@@ -34,11 +39,7 @@ function SessionRow({ s, past }: { s: ClassSession; past: boolean }) {
             Recording
           </a>
         )}
-        {!past && s.meetUrl && (
-          <a href={s.meetUrl} target="_blank" rel="noreferrer" className="font-medium text-teal-700 hover:underline">
-            Join →
-          </a>
-        )}
+        {!past && <JoinButton cohortId={cohortId} session={s} isAdmin={user?.role === "admin" && !viewAs} />}
       </div>
     </li>
   );
@@ -102,11 +103,15 @@ export default function CohortPage() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
+          <CertificateCard cohortId={data.cohort.id} />
+          <GradesCard cohortId={data.cohort.id} />
+          <ProjectCard cohortId={data.cohort.id} />
+          <QuizzesCard cohortId={data.cohort.id} />
           <Card title="Upcoming sessions">
             {upcoming.length ? (
               <ul className="divide-y divide-slate-100">
                 {upcoming.map((s) => (
-                  <SessionRow key={s.id} s={s} past={false} />
+                  <SessionRow key={s.id} s={s} past={false} cohortId={data.cohort.id} />
                 ))}
               </ul>
             ) : (
@@ -117,7 +122,7 @@ export default function CohortPage() {
             {past.length ? (
               <ul className="divide-y divide-slate-100">
                 {past.map((s) => (
-                  <SessionRow key={s.id} s={s} past />
+                  <SessionRow key={s.id} s={s} past cohortId={data.cohort.id} />
                 ))}
               </ul>
             ) : (

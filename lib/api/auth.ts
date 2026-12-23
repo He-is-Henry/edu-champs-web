@@ -50,6 +50,12 @@ export const authApi = {
     return data.user;
   },
 
+  /** Needs the current password. Other devices are signed out. */
+  async changeEmail(body: { currentPassword: string; newEmail: string }) {
+    const { data } = await http.post<{ user: User; otherSessionsRevoked: number }>("/auth/change-email", body);
+    return data;
+  },
+
   async changePassword(body: { currentPassword: string; newPassword: string }) {
     const { data } = await http.post<{ otherSessionsRevoked: number }>("/auth/change-password", body);
     return data;

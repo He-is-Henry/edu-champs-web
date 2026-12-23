@@ -12,6 +12,7 @@ const eventLabels: Record<LoginEventType, { label: string; tone: "green" | "red"
   session_revoked: { label: "Session revoked", tone: "amber" },
   password_changed: { label: "Password changed", tone: "blue" },
   password_reset: { label: "Password reset", tone: "amber" },
+  email_changed: { label: "Email changed", tone: "amber" },
   account_suspended: { label: "Suspended", tone: "red" },
 };
 

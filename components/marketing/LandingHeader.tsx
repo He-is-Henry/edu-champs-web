@@ -18,6 +18,7 @@ export function LandingHeader() {
           <a href="#how-it-works" className="hover:text-teal-800">How it works</a>
           <a href="#cohort" className="hover:text-teal-800">Current cohort</a>
           <a href="#faq" className="hover:text-teal-800">FAQ</a>
+          <Link href="/showcase" className="hover:text-teal-800">Showcase</Link>
         </nav>
         <div className="flex items-center gap-2">
           {!loading && user ? (

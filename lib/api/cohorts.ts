@@ -25,4 +25,9 @@ export const cohortsApi = {
     const { data } = await http.get<CohortDetail>(`/cohorts/${id}`);
     return data;
   },
+  /** Returns the meeting link (only inside the join window) and records attendance. */
+  async join(cohortId: string, sessionId: string) {
+    const { data } = await http.post<{ url: string }>(`/cohorts/${cohortId}/sessions/${sessionId}/join`);
+    return data.url;
+  },
 };

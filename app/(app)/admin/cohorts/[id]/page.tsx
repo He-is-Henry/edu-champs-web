@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { SubmissionsCard } from "@/components/admin/SubmissionsCard";
 import { ApplicationsCard } from "@/components/admin/ApplicationsCard";
 import { CopyButton } from "@/components/CopyButton";
 import { ReasonPrompt } from "@/components/ReasonPrompt";
@@ -22,6 +23,7 @@ import {
   Td,
 } from "@/components/ui";
 import { adminApi } from "@/lib/api/admin";
+import { adminQuizzesApi } from "@/lib/api/quizzes";
 import { apiError } from "@/lib/api/http";
 import type { ClassSession, Cohort, Enrollment, Team, User } from "@/lib/api/types";
 import { fmtDateTime, localInputToIso, timeAgo } from "@/lib/format";
@@ -72,6 +74,45 @@ function InviteCard({ cohort, onChange }: { cohort: Cohort; onChange: () => void
           </Button>
         </div>
       </div>
+    </Card>
+  );
+}
+
+function QuizzesCard({ cohortId }: { cohortId: string }) {
+  const { data, loading, error, reload } = useAsync(() => adminQuizzesApi.list(cohortId), [cohortId]);
+  return (
+    <Card
+      title="Quizzes"
+      action={
+        <Link href={`/admin/cohorts/${cohortId}/quizzes/new`}>
+          <Button size="sm">New quiz</Button>
+        </Link>
+      }
+    >
+      {loading && !data ? (
+        <PageLoader />
+      ) : error ? (
+        <ErrorBanner message={error} onRetry={reload} />
+      ) : !data?.length ? (
+        <Empty>No quizzes yet.</Empty>
+      ) : (
+        <Table head={["Quiz", "Questions", "Taken by", "Status"]}>
+          {data.map((q) => (
+            <tr key={q.id}>
+              <Td>
+                <Link href={`/admin/quizzes/${q.id}`} className="font-medium text-teal-700 hover:underline">
+                  {q.title}
+                </Link>
+              </Td>
+              <Td>{q.questions}</Td>
+              <Td>{q.students}</Td>
+              <Td>
+                <Badge tone={q.published ? "green" : "slate"}>{q.published ? "Published" : "Draft"}</Badge>
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      )}
     </Card>
   );
 }
@@ -435,6 +476,8 @@ export default function AdminCohortPage() {
           <InviteCard cohort={cohort} onChange={reload} />
           <TeamsCard cohortId={cohort.id} teams={teams} onChange={reload} />
         </div>
+        <QuizzesCard cohortId={cohort.id} />
+        <SubmissionsCard cohort={cohort} onChange={reload} />
         <MembersCard cohortId={cohort.id} teams={teams} />
         <SessionsCard cohort={cohort} sessions={sessions} onChange={reload} />
       </div>

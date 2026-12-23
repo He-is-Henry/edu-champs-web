@@ -126,6 +126,73 @@ function History() {
   );
 }
 
+function ChangeEmail() {
+  const { user, reload } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await authApi.changeEmail({ currentPassword, newEmail });
+      await reload();
+      setDone(
+        res.otherSessionsRevoked
+          ? `Email changed. ${res.otherSessionsRevoked} other device(s) were signed out.`
+          : "Email changed.",
+      );
+      setOpen(false);
+      setNewEmail("");
+      setCurrentPassword("");
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Email">
+      <div className="space-y-3 text-sm">
+        <p>
+          Your login email is <span className="font-medium">{user?.email}</span>. This is also where Edu-Champs emails will go once
+          email is switched on.
+        </p>
+        {done && <Notice>{done}</Notice>}
+        {open ? (
+          <form onSubmit={submit} className="space-y-3">
+            <ErrorBanner message={error} />
+            <Field label="New email">
+              <Input type="email" required autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+            </Field>
+            <Field label="Current password" hint="We ask for it so that nobody using your open browser can swap your email. Your other devices will be signed out.">
+              <Input type="password" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+            </Field>
+            <div className="flex gap-2">
+              <Button type="submit" size="sm" loading={busy}>
+                Change email
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <Button variant="secondary" size="sm" onClick={() => { setOpen(true); setDone(null); }}>
+            Change email
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function TimezoneCard() {
   const { user, reload } = useAuth();
   const detected = useMemo(() => browserTimezone(), []);
@@ -243,6 +310,8 @@ function ProfileContent() {
             <p className="text-sm text-slate-500">No cohorts yet.</p>
           )}
         </Card>
+
+        <ChangeEmail />
 
         <TimezoneCard />
 

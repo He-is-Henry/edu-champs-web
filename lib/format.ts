@@ -71,6 +71,14 @@ export function timeAgo(iso?: string, now = Date.now()) {
 /** "datetime-local" inputs hold local time without a zone; convert to a real ISO string. */
 export const localInputToIso = (value: string) => (value ? new Date(value).toISOString() : "");
 
+/** ISO string -> value for <input type="datetime-local"> in the browser's own zone */
+export function isoToLocalInput(iso?: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function describeDevice(d?: { browser?: string; os?: string; type?: string }) {
   if (!d) return "Unknown device";
   const kind = d.type && d.type !== "desktop" ? ` (${d.type})` : "";
