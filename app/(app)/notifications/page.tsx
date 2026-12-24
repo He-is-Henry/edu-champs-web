@@ -1,16 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Badge, Button, Card, Empty, ErrorBanner, Notice, PageHeader, PageLoader } from "@/components/ui";
+import { useState } from "react";
+import { Button, Card, Empty, ErrorBanner, PageHeader } from "@/components/ui";
 import { apiError } from "@/lib/api/http";
 import { notificationsApi } from "@/lib/api/notifications";
 import type { NotifyCategory, NotifyPrefs } from "@/lib/api/types";
 import { timeAgo } from "@/lib/format";
 import { useAsync } from "@/lib/hooks";
-import { useInstall } from "@/lib/pwa";
-import { currentSubscription, disablePush, enablePush, pushSupported } from "@/lib/push";
+import { DeviceCard } from "@/components/NotificationDevice";
 
 const CATEGORIES: { key: NotifyCategory; label: string; hint: string }[] = [
   { key: "sessions", label: "Sessions", hint: "A reminder shortly before a class starts" },
@@ -22,113 +20,6 @@ const CATEGORIES: { key: NotifyCategory; label: string; hint: string }[] = [
   { key: "applications", label: "Applications", hint: "Decisions on cohort applications" },
   { key: "announcements", label: "Announcements", hint: "Messages from the Edu-Champs team" },
 ];
-
-function DeviceCard() {
-  const install = useInstall();
-  const [state, setState] = useState<"loading" | "on" | "off" | "denied" | "unsupported" | "server_off">("loading");
-  const [busy, setBusy] = useState(false);
-  const [info, setInfo] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function refresh() {
-    try {
-      const config = await notificationsApi.config();
-      if (!config.pushSupported) return setState("server_off");
-      if (!pushSupported()) return setState("unsupported");
-      if (Notification.permission === "denied") return setState("denied");
-      const sub = await currentSubscription();
-      setState(sub && Notification.permission === "granted" ? "on" : "off");
-    } catch {
-      setState("off");
-    }
-  }
-  useEffect(() => {
-    refresh();
-  }, []);
-
-  async function run(fn: () => Promise<unknown>) {
-    setBusy(true);
-    setError(null);
-    setInfo(null);
-    try {
-      await fn();
-    } catch (e) {
-      setError(apiError(e));
-    } finally {
-      setBusy(false);
-      refresh();
-    }
-  }
-
-  return (
-    <Card title="This device">
-      {state === "loading" && <p className="text-sm text-slate-500">Checking…</p>}
-      {state === "on" && (
-        <div className="space-y-3">
-          <Notice>Notifications are on for this device.</Notice>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              loading={busy}
-              onClick={() => run(async () => { await notificationsApi.test(); setInfo("Test sent. It should arrive in a few seconds."); })}
-            >
-              Send a test
-            </Button>
-            <Button variant="secondary" size="sm" loading={busy} onClick={() => run(disablePush)}>
-              Turn off on this device
-            </Button>
-          </div>
-        </div>
-      )}
-      {state === "off" && (
-        <div className="space-y-2">
-          <p className="text-sm text-slate-600">This device isn&apos;t set up yet. Only turn this on if the device is yours.</p>
-          <Button
-            loading={busy}
-            onClick={() =>
-              run(async () => {
-                const r = await enablePush();
-                if (r === "denied") setError("Blocked. Allow notifications for this site in your browser settings, then try again.");
-              })
-            }
-          >
-            Turn on notifications
-          </Button>
-        </div>
-      )}
-      {state === "denied" && (
-        <Notice tone="amber">Notifications are blocked for this site. Allow them in your browser&apos;s site settings, then reload this page.</Notice>
-      )}
-      {state === "server_off" && (
-        <Notice tone="amber">Push notifications aren&apos;t switched on for the platform yet. You&apos;ll still see everything in your inbox below.</Notice>
-      )}
-      {state === "unsupported" && (
-        <Notice tone="amber">
-          {install.needsManualSteps
-            ? "On iPhone and iPad, tap Share, then “Add to Home Screen”, and open Edu-Champs from your home screen. Notifications work from there."
-            : "This browser can't receive push notifications. You'll still see everything in your inbox below."}
-        </Notice>
-      )}
-      <div className="mt-3 space-y-2">
-        {info && <Notice>{info}</Notice>}
-        <ErrorBanner message={error} />
-      </div>
-
-      {!install.installed && (install.canPrompt || install.needsManualSteps) && (
-        <div className="mt-4 border-t border-slate-100 pt-4">
-          <div className="text-sm font-medium text-slate-900">Install the app</div>
-          <p className="mt-1 text-sm text-slate-600">Add Edu-Champs to your home screen for quicker access.</p>
-          {install.canPrompt && (
-            <Button className="mt-2" size="sm" variant="secondary" onClick={install.install}>
-              Install
-            </Button>
-          )}
-        </div>
-      )}
-    </Card>
-  );
-}
 
 function Preferences() {
   const prefs = useAsync(() => notificationsApi.prefs(), []);

@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { DeviceCard } from "@/components/NotificationDevice";
 import { DevicesTable, EventsTable } from "@/components/Tracking";
 import { Badge, Button, Card, ErrorBanner, Field, Input, Notice, PageHeader, PageLoader, Select } from "@/components/ui";
 import { authApi } from "@/lib/api/auth";
@@ -310,6 +312,14 @@ function ProfileContent() {
             <p className="text-sm text-slate-500">No cohorts yet.</p>
           )}
         </Card>
+
+        <div id="notifications">
+          <DeviceCard title="Notifications on this device" />
+          <p className="mt-2 text-xs text-slate-500">
+            Choose what you get, and read your inbox, on the{" "}
+            <Link href="/notifications" className="font-medium text-teal-700 hover:underline">Notifications page</Link>.
+          </p>
+        </div>
 
         <ChangeEmail />
 
