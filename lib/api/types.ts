@@ -458,7 +458,7 @@ export interface ShowcaseItem {
 }
 
 // ---- notifications ----
-export type NotifyCategory = "sessions" | "quizzes" | "tasks" | "projects" | "grades" | "certificates" | "applications" | "announcements";
+export type NotifyCategory = "sessions" | "quizzes" | "tasks" | "projects" | "grades" | "certificates" | "applications" | "announcements" | "quizClosing" | "schedule" | "newApplications";
 export type NotifyPrefs = Record<NotifyCategory, boolean>;
 
 export interface AppNotification {

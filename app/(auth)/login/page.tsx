@@ -59,7 +59,7 @@ function LoginForm() {
       <p className="text-center text-sm text-slate-600">
         New here?{" "}
         <Link href="/signup" className="font-medium text-teal-700 hover:underline">
-          Sign up with an invite code
+          Sign up
         </Link>
       </p>
       <p className="text-center text-xs text-slate-500">Forgot your password? Ask an Edu-Champs admin to reset it.</p>

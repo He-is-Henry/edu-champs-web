@@ -10,10 +10,20 @@ function keyBytes(base64Url: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
+/** `serviceWorker.ready` never settles when nothing is registered, so give up after a few seconds. */
+async function readyRegistration(ms = 5000) {
+  const reg = await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), ms)),
+  ]);
+  return reg;
+}
+
 export async function currentSubscription() {
   if (!pushSupported()) return null;
-  const reg = await navigator.serviceWorker.ready;
-  return reg.pushManager.getSubscription();
+  if (!(await navigator.serviceWorker.getRegistration())) return null;
+  const reg = await readyRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
 }
 
 export type EnableResult = "enabled" | "denied" | "unsupported" | "server_off";
@@ -24,7 +34,8 @@ export async function enablePush(): Promise<EnableResult> {
   if (!config.pushSupported || !config.publicKey) return "server_off";
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return "denied";
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await readyRegistration(8000);
+  if (!reg) throw new Error("The app's service worker isn't running. Reload the page and try again.");
   const sub =
     (await reg.pushManager.getSubscription()) ??
     (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(config.publicKey) }));

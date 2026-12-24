@@ -64,43 +64,82 @@ export function Nav() {
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
 
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]); // close the menu after navigating
+
+  const linkClass = (href: string) =>
+    cn(
+      "rounded-md px-3 py-2 text-sm font-medium md:py-1.5",
+      isActive(href) ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100",
+    );
+  const signOut = async () => {
+    resetPrompt();
+    await logout();
+    router.replace("/login");
+  };
+
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-3">
         <Link href="/dashboard" className="text-lg font-bold tracking-tight text-teal-800">
           Edu-Champs
         </Link>
-        <nav className="flex flex-1 flex-wrap gap-1">
+
+        {/* Wide screens: links inline */}
+        <nav className="hidden flex-1 gap-1 md:flex">
           {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium",
-                isActive(l.href) ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100",
-              )}
-            >
+            <Link key={l.href} href={l.href} className={linkClass(l.href)}>
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="hidden items-center gap-4 md:flex">
           <TimeClock />
           <Bell />
-          <span className="hidden text-sm text-slate-600 sm:inline">{user?.name}</span>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={async () => {
-              resetPrompt();
-              await logout();
-              router.replace("/login");
-            }}
-          >
+          <span className="text-sm text-slate-600">{user?.name}</span>
+          <Button variant="secondary" size="sm" onClick={signOut}>
             Log out
           </Button>
         </div>
+
+        {/* Phones: the bell stays handy, everything else folds into a menu */}
+        <div className="ml-auto flex items-center gap-1 md:hidden">
+          <Bell />
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((o) => !o)}
+            className="rounded-md p-1.5 text-slate-700 hover:bg-slate-100"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        </div>
       </div>
+
+      {open && (
+        <div id="mobile-menu" className="border-t border-slate-100 px-4 pb-4 pt-2 md:hidden">
+          <nav className="flex flex-col gap-1">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className={linkClass(l.href)}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-medium text-slate-800">{user?.name}</div>
+              <TimeClock always />
+            </div>
+            <Button variant="secondary" size="sm" onClick={signOut}>
+              Log out
+            </Button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

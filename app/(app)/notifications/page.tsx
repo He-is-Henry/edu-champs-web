@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Card, Empty, ErrorBanner, PageHeader } from "@/components/ui";
+import { useAuth } from "@/lib/auth/AuthProvider";
 import { apiError } from "@/lib/api/http";
 import { notificationsApi } from "@/lib/api/notifications";
 import type { NotifyCategory, NotifyPrefs } from "@/lib/api/types";
@@ -10,18 +11,22 @@ import { timeAgo } from "@/lib/format";
 import { useAsync } from "@/lib/hooks";
 import { DeviceCard } from "@/components/NotificationDevice";
 
-const CATEGORIES: { key: NotifyCategory; label: string; hint: string }[] = [
+const CATEGORIES: { key: NotifyCategory; label: string; hint: string; adminOnly?: boolean }[] = [
   { key: "sessions", label: "Sessions", hint: "A reminder shortly before a class starts" },
-  { key: "quizzes", label: "Quizzes", hint: "When a quiz opens" },
+  { key: "quizzes", label: "New quizzes", hint: "When a quiz opens" },
+  { key: "quizClosing", label: "Quiz closing soon", hint: "A reminder the day before a quiz closes, if you haven't taken it" },
+  { key: "schedule", label: "Schedule changes", hint: "When a session is added or moved" },
   { key: "tasks", label: "Projects and assignments", hint: "New tasks and a reminder the day before they're due" },
   { key: "projects", label: "Project reviews", hint: "When your submission is approved or needs changes" },
   { key: "grades", label: "Grades", hint: "When grades are released" },
   { key: "certificates", label: "Certificates", hint: "When your certificate is ready" },
   { key: "applications", label: "Applications", hint: "Decisions on cohort applications" },
   { key: "announcements", label: "Announcements", hint: "Messages from the Edu-Champs team" },
+  { key: "newApplications", label: "New applications", hint: "When someone applies to a cohort", adminOnly: true },
 ];
 
 function Preferences() {
+  const { user } = useAuth();
   const prefs = useAsync(() => notificationsApi.prefs(), []);
   const [local, setLocal] = useState<NotifyPrefs | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +52,7 @@ function Preferences() {
         <p className="text-sm text-slate-500">Loading…</p>
       ) : (
         <ul className="divide-y divide-slate-100">
-          {CATEGORIES.map((c) => (
+          {CATEGORIES.filter((c) => !c.adminOnly || user?.role === "admin").map((c) => (
             <li key={c.key} className="flex items-center justify-between gap-3 py-2.5">
               <div>
                 <div className="text-sm font-medium text-slate-900">{c.label}</div>
