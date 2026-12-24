@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { EventsTable } from "@/components/Tracking";
 import { Card, ErrorBanner, PageHeader, PageLoader } from "@/components/ui";
 import { adminApi } from "@/lib/api/admin";
@@ -52,7 +53,11 @@ export default function AdminOverview() {
           )}
         </Card>
 
-        <Card title="Recent logins and security events" className="lg:col-span-2">
+        <Card
+          title="Recent logins and security events"
+          className="lg:col-span-2"
+          action={<Link href="/admin/security" className="text-sm font-medium text-teal-700 hover:underline">View all</Link>}
+        >
           <EventsTable events={data.recentEvents} showUser />
         </Card>
       </div>

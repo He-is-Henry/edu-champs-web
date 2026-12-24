@@ -45,6 +45,12 @@ export interface UserFilters {
 }
 
 export const adminApi = {
+  async loginEvents(params: { before?: string | null; type?: string }) {
+    const { data } = await http.get<{ items: LoginEvent[]; nextBefore: string | null }>("/admin/login-events", {
+      params: { limit: 50, ...(params.before ? { before: params.before } : {}), ...(params.type ? { type: params.type } : {}) },
+    });
+    return data;
+  },
   async stats() {
     const { data } = await http.get<Stats>("/admin/stats");
     return data;
