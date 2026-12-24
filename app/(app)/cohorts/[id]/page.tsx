@@ -1,6 +1,6 @@
 "use client";
 
-import { CertificateCard, GradesCard, ProjectCard } from "@/components/ProjectCards";
+import { CertificateCard, GradesCard, TasksCard } from "@/components/ProjectCards";
 import { QuizzesCard } from "@/components/QuizzesCard";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -98,14 +98,21 @@ export default function CohortPage() {
       <PageHeader
         title={cohort.name}
         subtitle={cohort.description}
-        action={<Badge tone={cohort.status === "active" ? "green" : "slate"}>{cohort.status}</Badge>}
+        action={
+          <div className="flex items-center gap-3">
+            <Link href={`/blog/${cohort.slug}`} className="text-sm font-medium text-teal-700 hover:underline">
+              Cohort blog
+            </Link>
+            <Badge tone={cohort.status === "active" ? "green" : "slate"}>{cohort.status}</Badge>
+          </div>
+        }
       />
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <CertificateCard cohortId={data.cohort.id} />
           <GradesCard cohortId={data.cohort.id} />
-          <ProjectCard cohortId={data.cohort.id} />
+          <TasksCard cohortId={data.cohort.id} />
           <QuizzesCard cohortId={data.cohort.id} />
           <Card title="Upcoming sessions">
             {upcoming.length ? (

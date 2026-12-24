@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { AgendaCard } from "@/components/AgendaCard";
+import { JoinButton } from "@/components/JoinButton";
 import { Badge, Button, Card, Empty, ErrorBanner, Input, Notice, PageHeader, PageLoader } from "@/components/ui";
 import { authApi } from "@/lib/api/auth";
 import { cohortsApi } from "@/lib/api/cohorts";
@@ -13,6 +15,7 @@ import { useAsync } from "@/lib/hooks";
 
 function CohortCard({ enrollment }: { enrollment: Enrollment }) {
   const { cohort, team } = enrollment;
+  const { user, viewAs } = useAuth();
   const detail = useAsync(() => cohortsApi.get(cohort.id), [cohort.id]);
   const now = Date.now();
   const upcoming: ClassSession | undefined = detail.data?.sessions.find((s) => new Date(s.endsAt).getTime() > now);
@@ -47,16 +50,9 @@ function CohortCard({ enrollment }: { enrollment: Enrollment }) {
             <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Next session</div>
             <div className="mt-0.5 font-medium">{upcoming.title}</div>
             <div className="text-slate-600">{fmtDateTime(upcoming.startsAt)}</div>
-            {upcoming.meetUrl && (
-              <a
-                href={upcoming.meetUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-block font-medium text-teal-700 hover:underline"
-              >
-                Join session →
-              </a>
-            )}
+            <div className="mt-2">
+              <JoinButton cohortId={cohort.id} session={upcoming} isAdmin={user?.role === "admin" && !viewAs} align="start" />
+            </div>
           </>
         ) : (
           <span className="text-slate-500">No upcoming sessions scheduled.</span>
@@ -136,6 +132,12 @@ export default function DashboardPage() {
         subtitle="Here's what's happening in your cohorts."
       />
       <ErrorBanner message={mine.error} onRetry={mine.reload} />
+
+      {active.length > 0 && !viewAs && (
+        <div className="mb-5">
+          <AgendaCard />
+        </div>
+      )}
 
       <div className="grid gap-5 md:grid-cols-2">
         {active.map((e) => (

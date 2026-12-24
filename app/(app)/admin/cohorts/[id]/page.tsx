@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { SubmissionsCard } from "@/components/admin/SubmissionsCard";
+import { AnnounceCard, BlogAdminCard, TasksAdminCard } from "@/components/admin/CohortExtras";
 import { ApplicationsCard } from "@/components/admin/ApplicationsCard";
 import { CopyButton } from "@/components/CopyButton";
 import { ReasonPrompt } from "@/components/ReasonPrompt";
@@ -477,7 +477,9 @@ export default function AdminCohortPage() {
           <TeamsCard cohortId={cohort.id} teams={teams} onChange={reload} />
         </div>
         <QuizzesCard cohortId={cohort.id} />
-        <SubmissionsCard cohort={cohort} onChange={reload} />
+        <TasksAdminCard cohortId={cohort.id} />
+        <AnnounceCard cohortId={cohort.id} />
+        <BlogAdminCard cohortId={cohort.id} slug={cohort.slug} />
         <MembersCard cohortId={cohort.id} teams={teams} />
         <SessionsCard cohort={cohort} sessions={sessions} onChange={reload} />
       </div>

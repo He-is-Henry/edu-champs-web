@@ -38,7 +38,6 @@ export interface Cohort {
   sprints: Sprint[];
   invite?: { code?: string; enabled: boolean; expiresAt?: string };
   applications?: { open: boolean; closesAt?: string | null };
-  submissionsCloseAt?: string | null;
   gradesReleased?: boolean;
   members?: number;
   pendingApplications?: number;
@@ -303,9 +302,9 @@ export interface QuizResult {
 export type ReviewStatus = "pending" | "approved" | "changes_requested";
 
 export interface ProjectInput {
-  title: string;
-  summary: string;
-  repoUrl: string;
+  title?: string;
+  summary?: string;
+  repoUrl?: string;
   liveUrl?: string;
   videoUrl?: string;
   slidesUrl?: string;
@@ -319,13 +318,77 @@ export interface Submission extends ProjectInput {
   updatedAt: string;
 }
 
-export interface SubmissionState {
+export type TaskKind = "project" | "assignment";
+export type TaskMode = "team" | "individual";
+export type MyTaskStatus = "not_submitted" | ReviewStatus;
+
+/** A task as a student sees it, with where they stand on it. */
+export interface StudentTask {
+  id: string;
+  kind: TaskKind;
+  title: string;
+  description: string;
+  isFinal: boolean;
+  mode: TaskMode;
+  dueAt: string | null;
+  status: MyTaskStatus;
+  canEdit: boolean;
+}
+
+export interface TaskSubmissionState {
+  task: Omit<StudentTask, "status" | "canEdit">;
   submission: Submission | null;
   owner: "team" | "individual";
   teamName: string | null;
-  closesAt: string | null;
   canEdit: boolean;
   lockedReason: string | null;
+}
+
+export interface AdminTask {
+  id: string;
+  cohort: string;
+  kind: TaskKind;
+  title: string;
+  description?: string;
+  isFinal: boolean;
+  mode: TaskMode;
+  dueAt?: string;
+  published: boolean;
+  submitted?: number;
+  expected?: number;
+}
+
+export type AgendaType = "session" | "quiz" | "project" | "final_project" | "assignment";
+export interface AgendaItem {
+  id: string;
+  type: AgendaType;
+  title: string;
+  at: string;
+  endsAt?: string;
+  label: string;
+  done: boolean;
+  note?: string;
+  cohort: { id: string; name: string };
+  url: string;
+}
+
+export interface BlogPostSummary {
+  slug: string;
+  title: string;
+  excerpt: string;
+  publishedAt: string | null;
+  author: string | null;
+}
+export interface AdminPost {
+  id: string;
+  cohort: string;
+  slug: string;
+  title: string;
+  body: string;
+  excerpt?: string;
+  published: boolean;
+  publishedAt?: string;
+  updatedAt: string;
 }
 
 export type ManualPart = "research" | "collaboration" | "functionality" | "ui" | "presentation";
@@ -388,7 +451,22 @@ export interface ShowcaseItem {
   liveUrl: string | null;
   videoUrl: string | null;
   slidesUrl: string | null;
+  isFinal: boolean;
   team: string | null;
   members: string[];
   cohort: { name: string; slug: string };
+}
+
+// ---- notifications ----
+export type NotifyCategory = "sessions" | "quizzes" | "tasks" | "projects" | "grades" | "certificates" | "applications" | "announcements";
+export type NotifyPrefs = Record<NotifyCategory, boolean>;
+
+export interface AppNotification {
+  id: string;
+  category: NotifyCategory;
+  title: string;
+  body: string;
+  url: string;
+  readAt?: string;
+  createdAt: string;
 }

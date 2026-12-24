@@ -10,7 +10,7 @@ import { fmtTime } from "@/lib/format";
  * Students only get the meeting link inside the join window (10 minutes before to 20 after the start).
  * Clicking it opens the meeting and the server marks them present.
  */
-export function JoinButton({ cohortId, session, isAdmin }: { cohortId: string; session: ClassSession; isAdmin: boolean }) {
+export function JoinButton({ cohortId, session, isAdmin, align = "end" }: { cohortId: string; session: ClassSession; isAdmin: boolean; align?: "start" | "end" }) {
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,7 +47,7 @@ export function JoinButton({ cohortId, session, isAdmin }: { cohortId: string; s
     return null;
   }
   return (
-    <span className="flex flex-col items-end gap-1">
+    <span className={`flex flex-col gap-1 ${align === "end" ? "items-end" : "items-start"}`}>
       <button
         onClick={join}
         disabled={busy}

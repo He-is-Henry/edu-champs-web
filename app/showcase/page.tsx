@@ -17,7 +17,7 @@ export default function ShowcasePage() {
         ) : data?.length ? (
           <div className="grid gap-5 sm:grid-cols-2">
             {data.map((p) => (
-              <Card key={p.id} title={p.title} action={<Badge tone="teal">{p.cohort.name}</Badge>}>
+              <Card key={p.id} title={p.title} action={<span className="flex gap-1">{p.isFinal && <Badge tone="red">Final project</Badge>}<Badge tone="teal">{p.cohort.name}</Badge></span>}>
                 <p className="whitespace-pre-line text-sm text-slate-700">{p.summary}</p>
                 <p className="mt-3 text-xs text-slate-500">
                   {p.team ? <span className="font-medium text-slate-700">{p.team}: </span> : null}

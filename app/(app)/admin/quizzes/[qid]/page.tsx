@@ -110,6 +110,20 @@ export default function AdminQuizPage() {
         action={
           <div className="flex items-center gap-2">
             <Badge tone={quiz.published ? "green" : "slate"}>{quiz.published ? "Published" : "Draft"}</Badge>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={async () => {
+                try {
+                  await adminQuizzesApi.update(qid, { published: !quiz.published });
+                  await reload();
+                } catch (err) {
+                  setSaveError(apiError(err));
+                }
+              }}
+            >
+              {quiz.published ? "Unpublish" : "Publish"}
+            </Button>
             {!locked && (
               <Button variant="danger" size="sm" onClick={remove}>
                 Delete
